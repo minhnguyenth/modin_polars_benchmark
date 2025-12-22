@@ -160,7 +160,7 @@ def main() -> None:
         processes=1,
         values=1,
         warmups=0,
-        loops=1,
+        loops=3,
         min_time=0.01,
     )
     args = runner.parse_args()
@@ -173,7 +173,9 @@ def main() -> None:
 
     if not runner.args.quiet:
         query_labels = [f"q{qid}_{QUERY_NAMES[qid]}" for qid in queries]
-        _log(f"run config: impl={args.impl} mode={args.mode} run_id={args.run_id} cpus={args.cpus}")
+        _log(
+            f"run config: impl={args.impl} mode={args.mode} run_id={args.run_id} cpus={args.cpus} loops={runner.args.loops}"
+        )
         _log(f"data_dir={args.data_dir} results_dir={run_dir}")
         _log(f"queries={', '.join(query_labels)}")
 
@@ -244,6 +246,7 @@ def main() -> None:
     runner.metadata["run_id"] = args.run_id
     runner.metadata["data_dir"] = str(args.data_dir)
     runner.metadata["cpus"] = int(args.cpus)
+    runner.metadata["loops"] = int(runner.args.loops)
     if args.impl == "polars":
         runner.metadata["polars_max_threads"] = os.environ.get("POLARS_MAX_THREADS") or "auto"
         try:
