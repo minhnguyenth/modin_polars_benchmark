@@ -73,3 +73,4 @@ poetry run python bench/run_tpch.py --impl polars --mode compute --queries 1,3-5
 
 - Fixed parameters are defined in `bench/tpch_params.py` (derived from `tpch/tpch-kit/ref_data/1/subparam_1`).
 - If you want strict thread fairness, set `POLARS_MAX_THREADS` and `DFBENCH_CPUS`.
+- Modin `BenchmarkMode` is enabled by default; pass `--no-modin-benchmark-mode` to disable.

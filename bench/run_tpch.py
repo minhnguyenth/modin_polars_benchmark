@@ -116,7 +116,19 @@ def main() -> None:
     ap.add_argument("--results-dir", type=Path, default=Path("results"))
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--cpus", type=int, default=int(os.environ.get("DFBENCH_CPUS", "0")) or os.cpu_count() or 1)
-    ap.add_argument("--modin-benchmark-mode", action="store_true")
+    ap.add_argument(
+        "--modin-benchmark-mode",
+        dest="modin_benchmark_mode",
+        action="store_true",
+        help="Enable Modin BenchmarkMode (default).",
+    )
+    ap.add_argument(
+        "--no-modin-benchmark-mode",
+        dest="modin_benchmark_mode",
+        action="store_false",
+        help="Disable Modin BenchmarkMode.",
+    )
+    ap.set_defaults(modin_benchmark_mode=True)
 
     def add_cmdline_args(cmd: list[str], args: argparse.Namespace) -> None:
         cmd.extend(
@@ -139,8 +151,8 @@ def main() -> None:
         )
         if args.validate:
             cmd.append("--validate")
-        if args.modin_benchmark_mode:
-            cmd.append("--modin-benchmark-mode")
+        if not args.modin_benchmark_mode:
+            cmd.append("--no-modin-benchmark-mode")
 
     runner = pyperf.Runner(
         _argparser=ap,
@@ -231,6 +243,17 @@ def main() -> None:
     runner.metadata["mode"] = args.mode
     runner.metadata["run_id"] = args.run_id
     runner.metadata["data_dir"] = str(args.data_dir)
+    runner.metadata["cpus"] = int(args.cpus)
+    if args.impl == "polars":
+        runner.metadata["polars_max_threads"] = os.environ.get("POLARS_MAX_THREADS") or "auto"
+        try:
+            import polars as pl
+
+            runner.metadata["polars_thread_pool_size"] = int(pl.thread_pool_size())
+        except Exception:
+            pass
+    else:
+        runner.metadata["modin_benchmark_mode"] = int(bool(args.modin_benchmark_mode))
 
     if runner.args.output is None:
         runner.args.output = str(run_dir / f"tpch_{args.impl}_{args.mode}.json")

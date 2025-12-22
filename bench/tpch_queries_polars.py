@@ -11,6 +11,8 @@ def _revenue_expr() -> pl.Expr:
     return pl.col("l_extendedprice") * (1 - pl.col("l_discount"))
 
 
+# Q1 pricing_summary: Pricing Summary Report Query.
+# Aggregates shipped lineitems by return flag and line status (pricing, discounts, taxes).
 def q1(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     lineitem = tables["lineitem"]
     cutoff = dt.date(1998, 12, 1) - dt.timedelta(days=params["delta"])
@@ -35,6 +37,8 @@ def q1(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q2 min_cost_supplier: Minimum Cost Supplier Query.
+# Finds the cheapest supplier for parts of a given type/size in a specific region.
 def q2(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     part = tables["part"]
     supplier = tables["supplier"]
@@ -98,6 +102,8 @@ def q2(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q3 shipping_priority: Shipping Priority Query.
+# Ranks orders for a market segment by potential revenue to prioritize shipping.
 def q3(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     customer = tables["customer"]
     orders = tables["orders"]
@@ -120,6 +126,8 @@ def q3(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q4 order_priority: Order Priority Checking Query.
+# Counts orders by priority in a quarter that had at least one late lineitem.
 def q4(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     orders = tables["orders"]
     lineitem = tables["lineitem"]
@@ -142,6 +150,8 @@ def q4(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q5 local_supplier_volume: Local Supplier Volume Query.
+# Sums revenue by nation for orders in a region/year where customer and supplier share a nation.
 def q5(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     customer = tables["customer"]
     orders = tables["orders"]
@@ -180,6 +190,8 @@ def q5(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q6 forecasting_revenue: Forecasting Revenue Change Query.
+# Estimates revenue from discounted lineitems in a year under discount/quantity constraints.
 def q6(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     lineitem = tables["lineitem"]
 
@@ -200,6 +212,8 @@ def q6(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q7 volume_shipping: Volume Shipping Query.
+# Reports yearly shipping revenue between two given nations (supplier ↔ customer).
 def q7(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     supplier = tables["supplier"]
     lineitem = tables["lineitem"]
@@ -252,6 +266,8 @@ def q7(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q8 national_market_share: National Market Share Query.
+# Computes a nation's market share in a region for a part type over time (by year).
 def q8(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     part = tables["part"]
     supplier = tables["supplier"]
@@ -313,6 +329,8 @@ def q8(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q9 product_type_profit: Product Type Profit Measure Query.
+# Measures profit by nation and year for parts matching a color filter.
 def q9(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     part = tables["part"]
     supplier = tables["supplier"]
@@ -348,6 +366,8 @@ def q9(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q10 returned_item_reporting: Returned Item Reporting Query.
+# Finds top customers by revenue for returned items within a quarter.
 def q10(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     customer = tables["customer"]
     orders = tables["orders"]
@@ -389,6 +409,8 @@ def q10(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q11 important_stock: Important Stock Identification Query.
+# Identifies parts with high inventory value for suppliers in a given nation.
 def q11(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     partsupp = tables["partsupp"]
     supplier = tables["supplier"]
@@ -413,6 +435,8 @@ def q11(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q12 shipping_modes_priority: Shipping Modes and Order Priority Query.
+# Counts orders by shipmode and priority (high/low) within a date range.
 def q12(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     orders = tables["orders"]
     lineitem = tables["lineitem"]
@@ -450,6 +474,8 @@ def q12(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q13 customer_distribution: Customer Distribution Query.
+# Distribution of customers by order count, excluding orders with specific comment patterns.
 def q13(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     customer = tables["customer"]
     orders = tables["orders"]
@@ -472,6 +498,8 @@ def q13(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q14 promotion_effect: Promotion Effect Query.
+# Computes the percent of revenue from promotional parts in a given month.
 def q14(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     lineitem = tables["lineitem"]
     part = tables["part"]
@@ -503,6 +531,8 @@ def q14(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q15 top_supplier: Top Supplier Query.
+# Finds the supplier with the highest total revenue in a quarter.
 def q15(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     lineitem = tables["lineitem"]
     supplier = tables["supplier"]
@@ -530,6 +560,8 @@ def q15(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q16 parts_supplier: Parts/Supplier Relationship Query.
+# Counts suppliers for parts meeting brand/type/size criteria, excluding suppliers with complaints.
 def q16(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     partsupp = tables["partsupp"]
     part = tables["part"]
@@ -557,6 +589,8 @@ def q16(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q17 small_quantity_order: Small-Quantity-Order Revenue Query.
+# Computes avg yearly revenue for a brand/container from lineitems below a small-quantity threshold.
 def q17(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     lineitem = tables["lineitem"]
     part = tables["part"]
@@ -578,6 +612,8 @@ def q17(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     return line.select((pl.col("l_extendedprice").sum() / 7.0).alias("avg_yearly"))
 
 
+# Q18 large_volume_customer: Large Volume Customer Query.
+# Lists customers with large total-quantity orders and reports their order totals.
 def q18(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     customer = tables["customer"]
     orders = tables["orders"]
@@ -613,6 +649,8 @@ def q18(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q19 discounted_revenue: Discounted Revenue Query.
+# Sums revenue for selected products under shipping constraints and quantity bands.
 def q19(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     lineitem = tables["lineitem"]
     part = tables["part"]
@@ -660,6 +698,8 @@ def q19(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     return df.filter(cond1 | cond2 | cond3).select(_revenue_expr().sum().alias("revenue"))
 
 
+# Q20 potential_promotion: Potential Part Promotion Query.
+# Identifies suppliers in a nation who can meet projected demand for parts with a given name prefix.
 def q20(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     supplier = tables["supplier"]
     nation = tables["nation"]
@@ -698,6 +738,8 @@ def q20(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q21 suppliers_waiting: Suppliers Who Kept Orders Waiting Query.
+# Finds suppliers with late shipments on orders where the customer is waiting (solely responsible).
 def q21(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     supplier = tables["supplier"]
     lineitem = tables["lineitem"]
@@ -730,6 +772,8 @@ def q21(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     )
 
 
+# Q22 global_sales_opportunity: Global Sales Opportunity Query.
+# Summarizes potential customers by country code with above-average balance and no orders.
 def q22(tables: dict[str, pl.LazyFrame], params: dict) -> pl.LazyFrame:
     customer = tables["customer"]
     orders = tables["orders"]

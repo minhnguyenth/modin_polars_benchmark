@@ -3,3 +3,6 @@
 *.tbl
 *.pyc
 __pycache__/
+
+# Benchmark results
+results/
