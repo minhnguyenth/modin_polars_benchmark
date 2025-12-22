@@ -1,2 +1,5 @@
 # Generated parquet data files
 *.parquet
+*.tbl
+*.pyc
+__pycache__/

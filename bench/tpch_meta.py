@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+ALL_QUERIES = tuple(range(1, 23))
+
+QUERY_NAMES = {
+    1: "pricing_summary",
+    2: "min_cost_supplier",
+    3: "shipping_priority",
+    4: "order_priority",
+    5: "local_supplier_volume",
+    6: "forecasting_revenue",
+    7: "volume_shipping",
+    8: "national_market_share",
+    9: "product_type_profit",
+    10: "returned_item_reporting",
+    11: "important_stock",
+    12: "shipping_modes_priority",
+    13: "customer_distribution",
+    14: "promotion_effect",
+    15: "top_supplier",
+    16: "parts_supplier",
+    17: "small_quantity_order",
+    18: "large_volume_customer",
+    19: "discounted_revenue",
+    20: "potential_promotion",
+    21: "suppliers_waiting",
+    22: "global_sales_opportunity",
+}
+
+QUERY_TABLES = {
+    1: ["lineitem"],
+    2: ["part", "supplier", "partsupp", "nation", "region"],
+    3: ["customer", "orders", "lineitem"],
+    4: ["orders", "lineitem"],
+    5: ["customer", "orders", "lineitem", "supplier", "nation", "region"],
+    6: ["lineitem"],
+    7: ["supplier", "lineitem", "orders", "customer", "nation"],
+    8: ["part", "supplier", "lineitem", "orders", "customer", "nation", "region"],
+    9: ["part", "supplier", "lineitem", "partsupp", "orders", "nation"],
+    10: ["customer", "orders", "lineitem", "nation"],
+    11: ["partsupp", "supplier", "nation"],
+    12: ["orders", "lineitem"],
+    13: ["customer", "orders"],
+    14: ["lineitem", "part"],
+    15: ["lineitem", "supplier"],
+    16: ["partsupp", "part", "supplier"],
+    17: ["lineitem", "part"],
+    18: ["customer", "orders", "lineitem"],
+    19: ["lineitem", "part"],
+    20: ["supplier", "nation", "part", "lineitem", "partsupp"],
+    21: ["supplier", "lineitem", "orders", "nation"],
+    22: ["customer", "orders"],
+}
