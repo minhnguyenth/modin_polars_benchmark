@@ -44,7 +44,7 @@ poetry run python bench/run_tpch.py --impl modin --mode io --run-id run_001 --cp
 Results are written under:
 
 ```
-results/<run-id>/tpch_<impl>_<mode>.json
+results/<run-id>/tpch_<impl>_<mode>_cpus<cpus>.json
 ```
 
 ## Optional validation checks

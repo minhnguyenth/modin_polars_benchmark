@@ -258,10 +258,11 @@ def main() -> None:
     else:
         runner.metadata["modin_benchmark_mode"] = int(bool(args.modin_benchmark_mode))
 
+    results_name = f"tpch_{args.impl}_{args.mode}_cpus{args.cpus}.json"
     if runner.args.output is None:
-        runner.args.output = str(run_dir / f"tpch_{args.impl}_{args.mode}.json")
+        runner.args.output = str(run_dir / results_name)
     if runner.args.append is None:
-        runner.args.append = runner.args.output
+        runner.args.append = str(run_dir / results_name)
     runner.args.output = None
     if not runner.args.quiet:
         _log(f"pyperf append file={runner.args.append}")
