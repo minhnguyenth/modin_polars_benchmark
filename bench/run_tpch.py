@@ -19,6 +19,18 @@ def _default_run_id() -> str:
     return time.strftime("%Y%m%d-%H%M%S")
 
 
+def _env_int(names: list[str], default: int) -> int:
+    for name in names:
+        raw = os.environ.get(name)
+        if raw is None or raw == "":
+            continue
+        try:
+            return int(raw)
+        except ValueError:
+            raise SystemExit(f"Invalid integer for {name}: {raw!r}")
+    return default
+
+
 def _parse_queries(spec: str) -> list[int]:
     if spec.lower() in {"all", "*"}:
         return list(ALL_QUERIES)
@@ -117,6 +129,12 @@ def main() -> None:
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--cpus", type=int, default=int(os.environ.get("DFBENCH_CPUS", "0")) or os.cpu_count() or 1)
     ap.add_argument(
+        "--modin-threads-per-worker",
+        type=int,
+        default=_env_int(["DFBENCH_MODIN_THREADS_PER_WORKER", "MODIN_CPUS_PER_WORKER"], 1),
+        help="Threads per Ray worker for Modin (sets MODIN_CPUS_PER_WORKER).",
+    )
+    ap.add_argument(
         "--modin-benchmark-mode",
         dest="modin_benchmark_mode",
         action="store_true",
@@ -147,6 +165,8 @@ def main() -> None:
                 str(args.results_dir),
                 "--cpus",
                 str(args.cpus),
+                "--modin-threads-per-worker",
+                str(args.modin_threads_per_worker),
             ]
         )
         if args.validate:
@@ -167,23 +187,34 @@ def main() -> None:
 
     _ensure_parquet_dir(args.data_dir)
     queries = _parse_queries(args.queries)
+    modin_threads_per_worker = args.modin_threads_per_worker if args.impl == "modin" else None
+    if modin_threads_per_worker is not None and modin_threads_per_worker < 1:
+        raise SystemExit("--modin-threads-per-worker must be >= 1")
 
     run_dir = args.results_dir / args.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
 
     if not runner.args.quiet:
         query_labels = [f"q{qid}_{QUERY_NAMES[qid]}" for qid in queries]
-        _log(
-            f"run config: impl={args.impl} mode={args.mode} run_id={args.run_id} cpus={args.cpus} loops={runner.args.loops}"
-        )
+        config_parts = [
+            f"impl={args.impl}",
+            f"mode={args.mode}",
+            f"run_id={args.run_id}",
+            f"cpus={args.cpus}",
+            f"loops={runner.args.loops}",
+        ]
+        if modin_threads_per_worker is not None:
+            config_parts.append(f"modin_threads_per_worker={modin_threads_per_worker}")
+        _log(f"run config: {' '.join(config_parts)}")
         _log(f"data_dir={args.data_dir} results_dir={run_dir}")
         _log(f"queries={', '.join(query_labels)}")
 
     if args.impl == "polars":
-        import tpch_queries_polars as qmod
-
         if "POLARS_MAX_THREADS" not in os.environ:
-            print("NOTE: POLARS_MAX_THREADS not set; Polars will choose thread pool size automatically.")
+            os.environ["POLARS_MAX_THREADS"] = str(args.cpus)
+            if not runner.args.quiet:
+                _log(f"POLARS_MAX_THREADS not set; defaulting to cpus={args.cpus}")
+        import tpch_queries_polars as qmod
 
         impl_name = "polars"
         preloaded = None
@@ -208,7 +239,7 @@ def main() -> None:
     else:
         import tpch_queries_modin as qmod
 
-        mpd, mutils, impl_name = init_modin_ray(args.cpus, args.modin_benchmark_mode)
+        mpd, mutils, impl_name = init_modin_ray(args.cpus, args.modin_benchmark_mode, modin_threads_per_worker)
         preloaded = None
         if args.mode == "compute":
             preload_tables = sorted({t for q in queries for t in QUERY_TABLES[q]})
@@ -238,6 +269,8 @@ def main() -> None:
             "RAY_DISABLE_METRICS_COLLECTION",
             "RAY_ENABLE_UV_RUN_RUNTIME_ENV",
             "DFBENCH_CPUS",
+            "MODIN_CPUS_PER_WORKER",
+            "POLARS_MAX_THREADS",
         ]
     )
 
@@ -257,8 +290,12 @@ def main() -> None:
             pass
     else:
         runner.metadata["modin_benchmark_mode"] = int(bool(args.modin_benchmark_mode))
+        runner.metadata["modin_threads_per_worker"] = int(modin_threads_per_worker)
 
-    results_name = f"tpch_{args.impl}_{args.mode}_cpus{args.cpus}.json"
+    results_name = f"tpch_{args.impl}_{args.mode}_cpus{args.cpus}"
+    if args.impl == "modin":
+        results_name += f"_threads{modin_threads_per_worker}"
+    results_name += ".json"
     if runner.args.output is None:
         runner.args.output = str(run_dir / results_name)
     if runner.args.append is None:

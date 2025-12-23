@@ -4,11 +4,12 @@ import os
 from typing import Any
 
 
-def init_modin_ray(cpus: int, benchmark_mode: bool) -> tuple[Any, Any, str]:
+def init_modin_ray(cpus: int, benchmark_mode: bool, threads_per_worker: int) -> tuple[Any, Any, str]:
     # IMPORTANT: configure BEFORE doing any Modin work.
     os.environ.setdefault("RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO", "0")
     os.environ.setdefault("RAY_DISABLE_METRICS_COLLECTION", "1")
     os.environ.setdefault("RAY_ENABLE_UV_RUN_RUNTIME_ENV", "0")
+    os.environ["MODIN_CPUS_PER_WORKER"] = str(threads_per_worker)
     import ray
     import time
 
@@ -57,11 +58,20 @@ def init_modin_ray(cpus: int, benchmark_mode: bool) -> tuple[Any, Any, str]:
     # Force synchronous execution for microbenchmarks if requested.
     # Modin docs recommend BenchmarkMode for timing single operations.
     from modin.config import BenchmarkMode, Engine, CpuCount
+    try:
+        from modin.config import CpusPerWorker
+    except Exception:
+        CpusPerWorker = None
 
     Engine.put("ray")
     CpuCount.put(cpus)
+    if CpusPerWorker is not None:
+        CpusPerWorker.put(threads_per_worker)
     BenchmarkMode.put(bool(benchmark_mode))
-    print(f"[dfbench] ModinRay: modin configured (bm={benchmark_mode}, cpus={cpus}).", flush=True)
+    print(
+        f"[dfbench] ModinRay: modin configured (bm={benchmark_mode}, cpus={cpus}, threads_per_worker={threads_per_worker}).",
+        flush=True,
+    )
 
     import modin.pandas as mpd
     import modin.utils as mutils
